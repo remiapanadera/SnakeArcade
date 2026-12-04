@@ -38,11 +38,9 @@ public class GamePanel extends JPanel {
             )
         );
 
-        // Activate keyboard controls
         setupControls();
     }
 
-    // Set up keyboard controls
     private void setupControls() {
 
         InputMap inputMap = getInputMap(
@@ -51,12 +49,7 @@ public class GamePanel extends JPanel {
 
         ActionMap actionMap = getActionMap();
 
-        // UP
-        inputMap.put(
-                KeyStroke.getKeyStroke("UP"),
-                "moveUp"
-        );
-
+        inputMap.put(KeyStroke.getKeyStroke("UP"), "moveUp");
         actionMap.put("moveUp", new AbstractAction() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -64,12 +57,7 @@ public class GamePanel extends JPanel {
             }
         });
 
-        // DOWN
-        inputMap.put(
-                KeyStroke.getKeyStroke("DOWN"),
-                "moveDown"
-        );
-
+        inputMap.put(KeyStroke.getKeyStroke("DOWN"), "moveDown");
         actionMap.put("moveDown", new AbstractAction() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -77,12 +65,7 @@ public class GamePanel extends JPanel {
             }
         });
 
-        // LEFT
-        inputMap.put(
-                KeyStroke.getKeyStroke("LEFT"),
-                "moveLeft"
-        );
-
+        inputMap.put(KeyStroke.getKeyStroke("LEFT"), "moveLeft");
         actionMap.put("moveLeft", new AbstractAction() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -90,12 +73,7 @@ public class GamePanel extends JPanel {
             }
         });
 
-        // RIGHT
-        inputMap.put(
-                KeyStroke.getKeyStroke("RIGHT"),
-                "moveRight"
-        );
-
+        inputMap.put(KeyStroke.getKeyStroke("RIGHT"), "moveRight");
         actionMap.put("moveRight", new AbstractAction() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -103,12 +81,7 @@ public class GamePanel extends JPanel {
             }
         });
 
-        // SPACEBAR - Pause or Resume
-        inputMap.put(
-                KeyStroke.getKeyStroke("SPACE"),
-                "togglePause"
-        );
-
+        inputMap.put(KeyStroke.getKeyStroke("SPACE"), "togglePause");
         actionMap.put("togglePause", new AbstractAction() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -117,12 +90,7 @@ public class GamePanel extends JPanel {
             }
         });
 
-        // R - Restart game
-        inputMap.put(
-                KeyStroke.getKeyStroke("R"),
-                "restartGame"
-        );
-
+        inputMap.put(KeyStroke.getKeyStroke("R"), "restartGame");
         actionMap.put("restartGame", new AbstractAction() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -136,24 +104,31 @@ public class GamePanel extends JPanel {
 
         super.paintComponent(g);
 
-        // Draw the score
+        // Score display
         g.setColor(Color.WHITE);
         g.drawString("Score: " + game.getScore(), 15, 20);
 
-        // Move drawing area below the score
-        Graphics boardGraphics = g.create();
+        // Time display
+        String timeText;
 
+        if (game.getGameMode().getTimeLimitSeconds() <= 0) {
+            timeText = "TIME: UNLIMITED";
+        } else {
+            timeText = "TIME: " +
+                    game.getRemainingTimeSeconds() + "s";
+        }
+
+        g.setColor(new Color(57, 255, 20));
+        g.drawString(timeText, 200, 20);
+
+        // Board drawing area
+        Graphics boardGraphics = g.create();
         boardGraphics.translate(0, 40);
 
-        // Draw the grid
-        boardGraphics.setColor(
-                new Color(35, 50, 35)
-        );
+        // Grid
+        boardGraphics.setColor(new Color(35, 50, 35));
 
-        for (int x = 0;
-             x <= GameController.BOARD_WIDTH;
-             x++) {
-
+        for (int x = 0; x <= GameController.BOARD_WIDTH; x++) {
             boardGraphics.drawLine(
                     x * CELL_SIZE, 0,
                     x * CELL_SIZE,
@@ -161,10 +136,7 @@ public class GamePanel extends JPanel {
             );
         }
 
-        for (int y = 0;
-             y <= GameController.BOARD_HEIGHT;
-             y++) {
-
+        for (int y = 0; y <= GameController.BOARD_HEIGHT; y++) {
             boardGraphics.drawLine(
                     0, y * CELL_SIZE,
                     GameController.BOARD_WIDTH * CELL_SIZE,
@@ -172,11 +144,10 @@ public class GamePanel extends JPanel {
             );
         }
 
-        // Draw snake and food using polymorphism
+        // Draw snake and food
         for (Drawable object : new Drawable[] {
                 game.getSnake(), game.getFood()
         }) {
-
             object.draw(boardGraphics);
         }
 
@@ -184,24 +155,14 @@ public class GamePanel extends JPanel {
 
         // Game over message
         if (game.isGameOver()) {
-
             g.setColor(Color.RED);
-            g.drawString(
-                    "GAME OVER",
-                    250,
-                    230
-            );
+            g.drawString("GAME OVER", 250, 230);
         }
 
         // Pause message
         if (game.isPaused()) {
-
             g.setColor(Color.YELLOW);
-            g.drawString(
-                    "PAUSED",
-                    270,
-                    230
-            );
+            g.drawString("PAUSED", 270, 230);
         }
     }
 }

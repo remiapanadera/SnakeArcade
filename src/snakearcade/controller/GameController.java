@@ -10,26 +10,28 @@ import java.util.Random;
 
 public class GameController {
 
-    // Board dimensions
     public static final int BOARD_WIDTH = 30;
     public static final int BOARD_HEIGHT = 20;
 
-    // Game objects
     private Snake snake;
     private Food food;
     private GameMode gameMode;
 
-    // Game information
     private int score;
+    private int foodEaten;
+
     private int directionX;
     private int directionY;
 
     private boolean gameOver;
     private boolean paused;
 
+    // Countdown information
+    private int remainingTimeSeconds;
+    private long lastTimeUpdateMillis;
+
     private final Random random;
 
-    // Constructor
     public GameController(GameMode gameMode) {
 
         this.gameMode = gameMode;
@@ -44,12 +46,18 @@ public class GameController {
         snake = new Snake(10, 10);
 
         score = 0;
+        foodEaten = 0;
 
         directionX = 1;
         directionY = 0;
 
         gameOver = false;
         paused = false;
+
+        // Set countdown based on selected mode
+        remainingTimeSeconds = gameMode.getTimeLimitSeconds();
+
+        lastTimeUpdateMillis = System.currentTimeMillis();
 
         generateFood();
     }
@@ -61,7 +69,6 @@ public class GameController {
         int y;
 
         do {
-
             x = random.nextInt(BOARD_WIDTH);
             y = random.nextInt(BOARD_HEIGHT);
 
@@ -86,7 +93,6 @@ public class GameController {
     // Change snake direction
     public void changeDirection(int dx, int dy) {
 
-        // Prevent the snake from reversing direction
         if (dx == -directionX && dy == -directionY) {
             return;
         }
@@ -95,10 +101,48 @@ public class GameController {
         directionY = dy;
     }
 
+    // Update countdown
+    private void updateCountdown() {
+
+        // Classic Mode has no time limit
+        if (gameMode.getTimeLimitSeconds() <= 0) {
+            return;
+        }
+
+        long currentTime = System.currentTimeMillis();
+
+        long elapsedMillis =
+                currentTime - lastTimeUpdateMillis;
+
+        if (elapsedMillis >= 1000) {
+
+            int elapsedSeconds =
+                    (int) (elapsedMillis / 1000);
+
+            remainingTimeSeconds = Math.max(
+                    0,
+                    remainingTimeSeconds - elapsedSeconds
+            );
+
+            lastTimeUpdateMillis += elapsedSeconds * 1000;
+
+            if (remainingTimeSeconds <= 0) {
+                gameOver = true;
+            }
+        }
+    }
+
     // Update game state
     public void update() {
 
         if (gameOver || paused) {
+            return;
+        }
+
+        // Update countdown first
+        updateCountdown();
+
+        if (gameOver) {
             return;
         }
 
@@ -123,7 +167,7 @@ public class GameController {
         // Move the snake
         snake.move(directionX, directionY, ateFood);
 
-        // Check collision with its own body
+        // Check self-collision
         if (checkSelfCollision()) {
             gameOver = true;
             return;
@@ -132,7 +176,7 @@ public class GameController {
         // Update score
         if (ateFood) {
 
-            int foodEaten = score / 10 + 1;
+            foodEaten++;
 
             score = gameMode.calculatePoints(foodEaten);
 
@@ -157,8 +201,13 @@ public class GameController {
 
     // Pause or resume
     public void togglePause() {
+
         if (!gameOver) {
+
             paused = !paused;
+
+            // Reset timestamp so paused time is not counted
+            lastTimeUpdateMillis = System.currentTimeMillis();
         }
     }
 
@@ -173,6 +222,14 @@ public class GameController {
 
     public int getScore() {
         return score;
+    }
+
+    public int getFoodEaten() {
+        return foodEaten;
+    }
+
+    public int getRemainingTimeSeconds() {
+        return remainingTimeSeconds;
     }
 
     public boolean isGameOver() {
