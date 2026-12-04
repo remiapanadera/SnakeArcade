@@ -11,6 +11,7 @@ import snakearcade.controller.GameController;
 import snakearcade.model.ClassicMode;
 import snakearcade.model.TimedMode;
 import snakearcade.model.GameMode;
+import snakearcade.model.Difficulty;
 
 public class GameWindow extends JFrame {
 
@@ -29,10 +30,14 @@ public class GameWindow extends JFrame {
         cardLayout = new CardLayout();
         mainContainer = new JPanel(cardLayout);
 
-        // Create Main Menu with two mode choices
+        // Create Main Menu
         MenuPanel menuPanel = new MenuPanel(
-                () -> startSelectedMode(new ClassicMode()),
-                () -> startSelectedMode(new TimedMode())
+                difficulty -> startSelectedMode(
+                        new ClassicMode(), difficulty
+                ),
+                difficulty -> startSelectedMode(
+                        new TimedMode(), difficulty
+                )
         );
 
         mainContainer.add(menuPanel, "MENU");
@@ -46,28 +51,40 @@ public class GameWindow extends JFrame {
         setVisible(true);
     }
 
-    private void startSelectedMode(GameMode selectedMode) {
+    private void startSelectedMode(
+            GameMode selectedMode,
+            Difficulty selectedDifficulty
+    ) {
 
-        // Stop previous timer if one exists
         if (timer != null) {
             timer.stop();
         }
 
-        // Create a new game using the selected mode
-        game = new GameController(selectedMode);
+        // Remove previous game screens
+        if (gamePanel != null) {
+            mainContainer.remove(gamePanel);
+        }
 
-        // Create game panel
+        if (gameOverPanel != null) {
+            mainContainer.remove(gameOverPanel);
+        }
+
+        // Create game with selected mode and difficulty
+        game = new GameController(
+                selectedMode,
+                selectedDifficulty
+        );
+
         gamePanel = new GamePanel(
                 game,
                 this::restartGame
         );
 
-        // Replace old game screen
         mainContainer.add(gamePanel, "GAME");
 
-        // Create timer
+        // Use selected difficulty for snake speed
         timer = new Timer(
-                game.getGameMode().getInitialDelay(),
+                selectedDifficulty.getSpeed(),
                 e -> {
                     game.update();
                     gamePanel.repaint();
@@ -98,6 +115,10 @@ public class GameWindow extends JFrame {
     }
 
     private void showGameOverScreen() {
+
+        if (gameOverPanel != null) {
+            mainContainer.remove(gameOverPanel);
+        }
 
         gameOverPanel = new GameOverPanel(
                 game.getScore(),

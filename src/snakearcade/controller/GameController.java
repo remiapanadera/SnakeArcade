@@ -4,6 +4,7 @@ package snakearcade.controller;
 import snakearcade.model.Snake;
 import snakearcade.model.Food;
 import snakearcade.model.GameMode;
+import snakearcade.model.Difficulty;
 
 import java.awt.Point;
 import java.util.Random;
@@ -16,6 +17,7 @@ public class GameController {
     private Snake snake;
     private Food food;
     private GameMode gameMode;
+    private Difficulty difficulty;
 
     private int score;
     private int foodEaten;
@@ -32,12 +34,11 @@ public class GameController {
 
     private final Random random;
 
-    public GameController(GameMode gameMode) {
-
-        this.gameMode = gameMode;
-        this.random = new Random();
-
-        startGame();
+    public GameController(GameMode gameMode, Difficulty difficulty) {
+    this.gameMode = gameMode;
+    this.difficulty = difficulty;
+    this.random = new Random();
+    startGame();
     }
 
     // Start or restart the game
@@ -242,5 +243,9 @@ public class GameController {
 
     public GameMode getGameMode() {
         return gameMode;
+    }
+
+    public Difficulty getDifficulty() {
+        return difficulty;
     }
 }
